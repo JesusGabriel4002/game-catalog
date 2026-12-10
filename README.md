@@ -1,6 +1,10 @@
-# Game Catalog
+<p align="center"><img src="docs/assets/banner.png" alt="Game Catalog: ofertas de jogos da CheapShark com busca, filtros e paginação" width="100%"></p>
 
 Projeto de portfólio em **React + TypeScript** criado para demonstrar construção de interface responsiva, consumo de API REST, estados assíncronos e organização de UI para produto real.
+
+<p align="center"><img src="docs/assets/hld-light.png" alt="Visão geral: o catálogo em React no navegador usa rotas, cache do TanStack Query e a API da CheapShark" width="720"></p>
+
+Mapas detalhados e um por fluxo em [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## O que o projeto faz
 
