@@ -7,7 +7,7 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 type Deal = {
   dealID: string
@@ -58,7 +58,8 @@ async function fetchDeals(filters: Filters): Promise<DealsResponse> {
       pageNumber: filters.page,
       title: filters.search || undefined,
       storeID: filters.storeId || undefined,
-      upperPrice: filters.maxPrice || undefined,
+      // Para a API, 50 exato quer dizer "sem limite".
+      upperPrice: Number(filters.maxPrice) === 50 ? 50.001 : filters.maxPrice || undefined,
     },
   })
 
@@ -153,6 +154,7 @@ function CatalogPage() {
     page: 0,
   })
   const [draftSearch, setDraftSearch] = useState('')
+  const [draftMaxPrice, setDraftMaxPrice] = useState('')
 
   const storesQuery = useQuery({
     queryKey: ['stores'],
@@ -174,17 +176,32 @@ function CatalogPage() {
 
   const hasActiveFilters = Boolean(filters.search || filters.storeId || filters.maxPrice)
 
+  // Espera a digitação do preço parar: cada filtro novo é uma chamada à API.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setFilters((current) =>
+        current.maxPrice === draftMaxPrice
+          ? current
+          : { ...current, maxPrice: draftMaxPrice, page: 0 },
+      )
+    }, 400)
+
+    return () => clearTimeout(timer)
+  }, [draftMaxPrice])
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setFilters((current) => ({
       ...current,
       search: draftSearch.trim(),
+      maxPrice: draftMaxPrice,
       page: 0,
     }))
   }
 
   function handleReset() {
     setDraftSearch('')
+    setDraftMaxPrice('')
     setFilters({
       search: '',
       storeId: '',
@@ -240,15 +257,9 @@ function CatalogPage() {
             id="maxprice"
             type="number"
             min="0"
-            step="1"
-            value={filters.maxPrice}
-            onChange={(event) =>
-              setFilters((current) => ({
-                ...current,
-                maxPrice: event.target.value,
-                page: 0,
-              }))
-            }
+            step="any"
+            value={draftMaxPrice}
+            onChange={(event) => setDraftMaxPrice(event.target.value)}
             placeholder="e.g. 20"
           />
         </div>
