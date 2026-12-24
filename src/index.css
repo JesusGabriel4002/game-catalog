@@ -763,13 +763,7 @@ a {
     animation: none !important;
   }
 
-  .deal-card:hover,
-  .nav-link::after,
-  .nav-link.active::after {
+  .deal-card:hover {
     transform: none;
-  }
-
-  .nav-link.active::after {
-    transform: scaleX(1);
   }
 }
