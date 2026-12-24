@@ -43,6 +43,7 @@ const PAGE_SIZE = 12
 
 const api = axios.create({
   baseURL: 'https://www.cheapshark.com/api/1.0',
+  timeout: 10_000,
 })
 
 async function fetchStores() {
@@ -113,6 +114,17 @@ function formatSavings(value: string) {
 // A API também lista jogos a preço cheio, com savings 0.
 function hasDiscount(deal: Deal) {
   return Math.round(Number(deal.savings)) > 0
+}
+
+function describeError(error: Error) {
+  const status = axios.isAxiosError(error) ? error.response?.status : undefined
+
+  if (status === 429) {
+    return 'CheapShark limits how many requests it accepts. Wait a few minutes and try again.'
+  }
+  if (status) return 'CheapShark returned an error. Try again in a few minutes.'
+
+  return 'CheapShark did not answer. Check your connection and try again.'
 }
 
 function RootLayout() {
@@ -213,7 +225,9 @@ function CatalogPage() {
   const deals = dealsQuery.data?.deals ?? []
   const totalPages = dealsQuery.data?.totalPages ?? 1
   const pageLabel = filters.page + 1
-  const isEmpty = !dealsQuery.isLoading && !dealsQuery.isError && deals.length === 0
+  // Lista vazia que ainda é do filtro anterior não responde ao filtro novo.
+  const isLoading = dealsQuery.isPending || (dealsQuery.isPlaceholderData && deals.length === 0)
+  const isEmpty = !isLoading && !dealsQuery.isError && deals.length === 0
 
   return (
     <div className="stack">
@@ -274,23 +288,25 @@ function CatalogPage() {
         </div>
       </form>
 
-      {storesQuery.isError ? (
+      {storesQuery.isLoadingError ? (
         <StatusPanel
           title="Could not load stores"
-          body="The stores request failed. Refresh the page to try again."
+          body={describeError(storesQuery.error)}
           tone="error"
+          onRetry={() => storesQuery.refetch()}
         />
       ) : null}
 
       {dealsQuery.isError ? (
         <StatusPanel
-          title="Could not load deals"
-          body="The deal request failed. Check your connection and try again."
+          title={deals.length > 0 ? 'Could not refresh deals' : 'Could not load deals'}
+          body={describeError(dealsQuery.error)}
           tone="error"
+          onRetry={() => dealsQuery.refetch()}
         />
       ) : null}
 
-      {dealsQuery.isLoading ? (
+      {isLoading ? (
         <StatusPanel
           title="Loading…"
           body="Fetching deals from the API."
@@ -444,15 +460,22 @@ function StatusPanel({
   title,
   body,
   tone,
+  onRetry,
 }: {
   title: string
   body: string
   tone: 'loading' | 'error' | 'empty'
+  onRetry?: () => void
 }) {
   return (
     <section className={`status-panel ${tone}`}>
       <h2>{title}</h2>
       <p>{body}</p>
+      {onRetry ? (
+        <button type="button" className="btn-ghost" onClick={onRetry}>
+          Try again
+        </button>
+      ) : null}
     </section>
   )
 }
