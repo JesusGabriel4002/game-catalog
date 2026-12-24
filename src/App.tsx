@@ -7,7 +7,7 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 type Deal = {
   dealID: string
@@ -167,6 +167,7 @@ function CatalogPage() {
   })
   const [draftSearch, setDraftSearch] = useState('')
   const [draftMaxPrice, setDraftMaxPrice] = useState('')
+  const resultsRef = useRef<HTMLDivElement>(null)
 
   const storesQuery = useQuery({
     queryKey: ['stores'],
@@ -220,6 +221,14 @@ function CatalogPage() {
       maxPrice: '',
       page: 0,
     })
+  }
+
+  function goToPage(page: number) {
+    // Até a página pedida chegar, a lista e o total na tela ainda são os anteriores.
+    if (dealsQuery.isPlaceholderData) return
+
+    setFilters((current) => ({ ...current, page }))
+    resultsRef.current?.scrollIntoView({ block: 'nearest' })
   }
 
   const deals = dealsQuery.data?.deals ?? []
@@ -330,7 +339,7 @@ function CatalogPage() {
 
       {deals.length > 0 || (isEmpty && filters.page > 0) ? (
         <>
-          <div className="results-meta">
+          <div className="results-meta" ref={resultsRef}>
             <h2>
               Page {pageLabel} of {totalPages}
               {dealsQuery.isFetching ? ' · Updating…' : ''}
@@ -384,10 +393,8 @@ function CatalogPage() {
                 className={
                   filters.page > 0 && filters.page >= totalPages - 1 ? 'btn-primary' : 'btn-ghost'
                 }
-                onClick={() =>
-                  setFilters((c) => ({ ...c, page: Math.max(c.page - 1, 0) }))
-                }
-                disabled={filters.page === 0 || dealsQuery.isFetching}
+                onClick={() => goToPage(filters.page - 1)}
+                disabled={filters.page === 0}
               >
                 ← Previous
               </button>
@@ -395,13 +402,8 @@ function CatalogPage() {
               <button
                 type="button"
                 className="btn-primary"
-                onClick={() =>
-                  setFilters((c) => ({
-                    ...c,
-                    page: Math.min(c.page + 1, Math.max(totalPages - 1, 0)),
-                  }))
-                }
-                disabled={filters.page >= totalPages - 1 || dealsQuery.isFetching}
+                onClick={() => goToPage(filters.page + 1)}
+                disabled={filters.page >= totalPages - 1}
               >
                 Next →
               </button>
