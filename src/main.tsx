@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from '@tanstack/react-router'
 import './index.css'
-import { router } from './App.tsx'
+import { router } from './router.ts'
 
 const queryClient = new QueryClient({
   defaultOptions: {

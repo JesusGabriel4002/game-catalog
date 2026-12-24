@@ -341,11 +341,7 @@ a {
   color: #080809;
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--red-hover);
-  border-color: var(--red-hover);
-}
-
+.btn-primary:hover:not(:disabled),
 .btn-primary:active:not(:disabled) {
   background: var(--red-hover);
   border-color: var(--red-hover);

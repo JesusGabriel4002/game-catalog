@@ -1,12 +1,6 @@
 import axios from 'axios'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import {
-  Link,
-  Outlet,
-  createRootRoute,
-  createRoute,
-  createRouter,
-} from '@tanstack/react-router'
+import { Link, Outlet } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 type Deal = {
@@ -40,6 +34,13 @@ type Filters = {
 }
 
 const PAGE_SIZE = 12
+
+const INITIAL_FILTERS: Filters = {
+  search: '',
+  storeId: '',
+  maxPrice: '',
+  page: 0,
+}
 
 const api = axios.create({
   baseURL: 'https://www.cheapshark.com/api/1.0',
@@ -94,10 +95,10 @@ function rankDealsBySearch(deals: Deal[], query: string) {
   const normalizedQuery = query.trim()
   if (!normalizedQuery) return deals
 
-  return deals
-    .map((deal, index) => ({ deal, index, rank: searchRank(deal.title, normalizedQuery) }))
-    .sort((left, right) => left.rank - right.rank || left.index - right.index)
-    .map(({ deal }) => deal)
+  return [...deals].sort(
+    (left, right) =>
+      searchRank(left.title, normalizedQuery) - searchRank(right.title, normalizedQuery),
+  )
 }
 
 function formatCurrency(value: string) {
@@ -127,7 +128,7 @@ function describeError(error: Error) {
   return 'CheapShark did not answer. Check your connection and try again.'
 }
 
-function RootLayout() {
+export function RootLayout() {
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -158,13 +159,8 @@ function RootLayout() {
   )
 }
 
-function CatalogPage() {
-  const [filters, setFilters] = useState<Filters>({
-    search: '',
-    storeId: '',
-    maxPrice: '',
-    page: 0,
-  })
+export function CatalogPage() {
+  const [filters, setFilters] = useState(INITIAL_FILTERS)
   const [draftSearch, setDraftSearch] = useState('')
   const [draftMaxPrice, setDraftMaxPrice] = useState('')
   const resultsRef = useRef<HTMLDivElement>(null)
@@ -215,12 +211,7 @@ function CatalogPage() {
   function handleReset() {
     setDraftSearch('')
     setDraftMaxPrice('')
-    setFilters({
-      search: '',
-      storeId: '',
-      maxPrice: '',
-      page: 0,
-    })
+    setFilters(INITIAL_FILTERS)
   }
 
   function goToPage(page: number) {
@@ -417,7 +408,7 @@ function CatalogPage() {
   )
 }
 
-function AboutPage() {
+export function AboutPage() {
   return (
     <div className="about-wrapper">
       <div className="about-header">
@@ -482,34 +473,4 @@ function StatusPanel({
       ) : null}
     </section>
   )
-}
-
-const rootRoute = createRootRoute({
-  component: RootLayout,
-})
-
-const indexRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/',
-  component: CatalogPage,
-})
-
-const aboutRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/about',
-  component: AboutPage,
-})
-
-const routeTree = rootRoute.addChildren([indexRoute, aboutRoute])
-
-export const router = createRouter({
-  routeTree,
-  defaultPreload: 'intent',
-  defaultPendingMs: 200,
-})
-
-declare module '@tanstack/react-router' {
-  interface Register {
-    router: typeof router
-  }
 }
