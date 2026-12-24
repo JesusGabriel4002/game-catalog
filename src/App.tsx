@@ -15,7 +15,7 @@ type Deal = {
   salePrice: string
   normalPrice: string
   savings: string
-  steamRatingText: string
+  steamRatingText: string | null
   steamRatingPercent: string
   thumb: string
   storeID: string
@@ -107,6 +107,11 @@ function formatCurrency(value: string) {
 
 function formatSavings(value: string) {
   return `${Math.round(Number(value))}% OFF`
+}
+
+// A API também lista jogos a preço cheio, com savings 0.
+function hasDiscount(deal: Deal) {
+  return Math.round(Number(deal.savings)) > 0
 }
 
 function RootLayout() {
@@ -321,7 +326,9 @@ function CatalogPage() {
                     <span className="deal-store">
                       {storesById.get(deal.storeID) ?? '—'}
                     </span>
-                    <span className="deal-badge">{formatSavings(deal.savings)}</span>
+                    {hasDiscount(deal) ? (
+                      <span className="deal-badge">{formatSavings(deal.savings)}</span>
+                    ) : null}
                   </div>
                   <p className="deal-title">{deal.title}</p>
                   {deal.steamRatingText ? (
@@ -331,7 +338,9 @@ function CatalogPage() {
                   ) : null}
                   <div className="deal-prices">
                     <span className="deal-price-sale">{formatCurrency(deal.salePrice)}</span>
-                    <span className="deal-price-original">{formatCurrency(deal.normalPrice)}</span>
+                    {hasDiscount(deal) ? (
+                      <span className="deal-price-original">{formatCurrency(deal.normalPrice)}</span>
+                    ) : null}
                   </div>
                 </div>
               </article>
