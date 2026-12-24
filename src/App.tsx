@@ -240,6 +240,8 @@ function CatalogPage() {
 
   return (
     <div className="stack">
+      <h1 className="sr-only">PC game deals</h1>
+
       <form className="filters-bar" onSubmit={handleSubmit}>
         <div className="field">
           <label htmlFor="search">Search</label>
@@ -339,7 +341,7 @@ function CatalogPage() {
 
       {deals.length > 0 || (isEmpty && filters.page > 0) ? (
         <>
-          <div className="results-meta" ref={resultsRef}>
+          <div className="results-meta" ref={resultsRef} aria-live="polite">
             <h2>
               Page {pageLabel} of {totalPages}
               {dealsQuery.isFetching ? ' · Updating…' : ''}
@@ -452,7 +454,7 @@ function AboutPage() {
 function FeatureCard({ title, body }: { title: string; body: string }) {
   return (
     <article className="feature-card">
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       <p>{body}</p>
     </article>
   )
@@ -470,7 +472,7 @@ function StatusPanel({
   onRetry?: () => void
 }) {
   return (
-    <section className={`status-panel ${tone}`}>
+    <section className={`status-panel ${tone}`} role={tone === 'error' ? 'alert' : 'status'}>
       <h2>{title}</h2>
       <p>{body}</p>
       {onRetry ? (
