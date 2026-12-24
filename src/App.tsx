@@ -64,7 +64,9 @@ async function fetchDeals(filters: Filters): Promise<DealsResponse> {
 
   return {
     deals: rankDealsBySearch(response.data, filters.search),
-    totalPages: Number(response.headers['x-total-page-count'] ?? 1),
+    // O cabeçalho é o índice da última página (a primeira é 0), não a quantidade.
+    // Se o total for múltiplo exato de PAGE_SIZE, essa última página vem vazia.
+    totalPages: Number(response.headers['x-total-page-count'] ?? 0) + 1,
   }
 }
 
@@ -189,6 +191,7 @@ function CatalogPage() {
   const deals = dealsQuery.data?.deals ?? []
   const totalPages = dealsQuery.data?.totalPages ?? 1
   const pageLabel = filters.page + 1
+  const isEmpty = !dealsQuery.isLoading && !dealsQuery.isError && deals.length === 0
 
   return (
     <div className="stack">
@@ -279,19 +282,21 @@ function CatalogPage() {
         />
       ) : null}
 
-      {!dealsQuery.isLoading && !dealsQuery.isError && deals.length === 0 ? (
+      {isEmpty ? (
         <StatusPanel
           title="No deals found"
           body={
-            hasActiveFilters
-              ? 'No results for these filters. Try broadening your search.'
-              : 'The API returned no deals for this page.'
+            filters.page > 0
+              ? 'The list ended on the previous page.'
+              : hasActiveFilters
+                ? 'No results for these filters. Try broadening your search.'
+                : 'The API returned no deals for this page.'
           }
           tone="empty"
         />
       ) : null}
 
-      {!dealsQuery.isLoading && !dealsQuery.isError && deals.length > 0 ? (
+      {deals.length > 0 || (isEmpty && filters.page > 0) ? (
         <>
           <div className="results-meta">
             <h2>
