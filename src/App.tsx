@@ -435,7 +435,7 @@ export function AboutPage() {
         />
         <FeatureCard
           title="Responsive layout"
-          body="Four columns on wide screens, three on medium, two on mobile, one on small phones — driven by CSS Grid without JavaScript."
+          body="Four columns on wide screens, three on medium, two on tablets, one on phones — driven by CSS Grid without JavaScript."
         />
       </div>
     </div>
